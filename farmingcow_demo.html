@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Farming Cow — Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  box-sizing:border-box;
+  padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);
+  --bg:#dcebd0;
+  --panel:#fffdf3;
+  --ink:#263322;
+  --btn:#ffd447;
+  --off:#d9d8cc;
+  --accent:#e85d5d;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme=light]){
+    color-scheme:dark;
+    --bg:#172016;
+    --panel:#243023;
+    --ink:#eef5e6;
+    --btn:#9a6b00;
+    --off:#39423a;
+  }
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#172016;
+  --panel:#243023;
+  --ink:#eef5e6;
+  --btn:#9a6b00;
+  --off:#39423a;
+}
+*{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:600 15px "Fredoka",system-ui,sans-serif;
+  overscroll-behavior:none;
+  font-variant-numeric:tabular-nums;
+}
+main{
+  max-width:460px;
+  height:100%;
+  margin:auto;
+  padding:6px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+  position:relative;
+}
+.bar-row{display:flex;align-items:center;gap:4px}
+.bar-row .bar{flex:1;min-width:0}
+.bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:4px;
+  background:linear-gradient(#b5533c,#8e3b2b);
+  border:3px solid #4a2318;
+  border-radius:14px;
+  padding:4px 5px;
+  font-size:15px;
+  font-weight:700;
+  box-shadow:0 3px 0 #4a2318;
+}
+.bar span{
+  background:#fff6dc;
+  color:#3b2a1a;
+  border-radius:9px;
+  padding:3px 7px;
+  box-shadow:inset 0 -3px 0 #e5d3a6;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.demo-badge{
+  background:linear-gradient(#ff5c5c,#d92b2b) !important;
+  color:#fff !important;
+  font-size:11px;
+  letter-spacing:.6px;
+  padding:3px 6px !important;
+  border-radius:7px !important;
+  box-shadow:0 2px 0 #4a2318 !important;
+  font-weight:700;
+}
+.dil-btn{
+  padding:4px 7px !important;
+  font-size:12px !important;
+  border-width:2px !important;
+  box-shadow:0 2px 0 var(--ink) !important;
+  background:#fff6dc !important;
+  color:#3b2a1a !important;
+  border-radius:8px !important;
+  cursor:pointer;
+}
+.demo-progress{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:12px;
+  padding:0 4px;
+  opacity:.9;
+}
+.demo-track{
+  flex:1;
+  height:10px;
+  background:rgba(74,35,24,.22);
+  border-radius:999px;
+  overflow:hidden;
+  border:2px solid #4a2318;
+}
+.demo-fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#ffd447,#7ed957);
+  transition:width .25s ease;
+}
+canvas{
+  display:block;
+  width:min(100%,calc(55vh * 360 / 440));
+  margin:auto;
+  flex:none;
+  border:4px solid #4a2318;
+  border-radius:16px;
+  box-shadow:0 4px 0 #4a2318;
+  image-rendering:pixelated;
+  touch-action:none;
+  cursor:pointer;
+}
+aside{flex:1;min-height:0;overflow-y:auto;padding-bottom:6px}
+#dukkan{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+button{
+  font:inherit;
+  color:var(--ink);
+  background:var(--btn);
+  border:3px solid var(--ink);
+  box-shadow:0 3px 0 var(--ink);
+  padding:7px;
+  cursor:pointer;
+  touch-action:manipulation;
+  border-radius:10px;
+}
+button:disabled{background:var(--off);cursor:default;box-shadow:none}
+.u{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  align-items:center;
+  text-align:center;
+  gap:4px;
+  min-height:118px;
+  background:var(--panel);
+  border:3px solid #8a5a32;
+  border-radius:14px;
+  box-shadow:0 4px 0 #5c3a1e;
+}
+.u small{display:block;font-size:12px;opacity:.85}
+.u i{font-style:normal;font-size:24px}
+.u b{
+  width:100%;
+  background:linear-gradient(#7ed957,#4ca935);
+  color:#10260a;
+  border-radius:8px;
+  padding:3px;
+}
+.u:disabled{background:var(--panel);box-shadow:0 2px 0 #5c3a1e}
+.u:disabled b{background:var(--off);color:var(--ink)}
+.u:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 #5c3a1e}
+.u em{position:absolute;top:4px;right:7px;font-style:normal;font-size:11px}
+.u.locked{
+  border-color:#d92b2b;
+  background:linear-gradient(180deg,var(--panel),rgba(232,93,93,.12));
+  cursor:pointer !important;
+}
+.u.locked b{
+  background:linear-gradient(#ff6b6b,#d92b2b);
+  color:#fff;
+}
+.u.locked .lock-tag{
+  position:absolute;
+  top:5px;
+  left:6px;
+  background:#d92b2b;
+  color:#fff;
+  font-size:10px;
+  padding:1px 5px;
+  border-radius:6px;
+  font-weight:700;
+}
+#sifirla{margin:10px 0 6px;width:100%}
+.credit-footer{
+  text-align:center;
+  font-size:11px;
+  opacity:.65;
+  padding:4px 0 2px;
+  letter-spacing:.3px;
+}
+.modal-bg{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.6);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  z-index:20;
+  backdrop-filter:blur(2px);
+}
+.modal-bg[hidden]{display:none}
+.modal{
+  width:100%;
+  max-width:345px;
+  background:var(--panel);
+  border:4px solid #4a2318;
+  border-radius:18px;
+  padding:14px;
+  box-shadow:0 8px 0 #4a2318;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.modal h2{
+  margin:0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:19px;
+}
+.kapat{
+  padding:2px 9px;
+  background:#e85d5d;
+  color:#fff;
+  border-color:#4a2318;
+  box-shadow:0 2px 0 #4a2318;
+}
+.borc-kutu{
+  background:#fff6dc;
+  color:#3b2a1a;
+  border:2px solid #8a5a32;
+  border-radius:12px;
+  padding:10px;
+  font-size:14px;
+  line-height:1.45;
+}
+.kapat-borc-btn{
+  background:linear-gradient(#7ed957,#4ca935);
+  color:#10260a;
+  border-color:#263322;
+  font-weight:700;
+}
+.kredi-btn{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:left;
+  gap:2px;
+  background:linear-gradient(#ffe066,#f4b731);
+  border-color:#4a2318;
+}
+.kredi-btn small{font-size:12px;opacity:.9}
+.bilgi{font-size:12px;text-align:center;opacity:.85;line-height:1.4}
+.gauge-wrap{display:flex;flex-direction:column;align-items:center;gap:4px;margin:2px 0 6px}
+.gauge-lbl{display:flex;justify-content:space-between;width:180px;font-size:11px;font-weight:700;letter-spacing:.5px}
+
+/* Full Game Promo Modal styles */
+.promo-list{
+  margin:0;
+  padding:8px 12px 8px 26px;
+  background:#fff6dc;
+  color:#3b2a1a;
+  border:2px dashed #8a5a32;
+  border-radius:12px;
+  font-size:13px;
+  line-height:1.6;
+}
+.buy-btn{
+  background:linear-gradient(#7ed957,#4ca935);
+  color:#10260a;
+  border-color:#263322;
+  font-size:16px;
+  font-weight:700;
+  padding:11px;
+  box-shadow:0 4px 0 #263322;
+}
+.buy-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #263322}
+.secondary-btn{
+  background:var(--panel);
+  color:var(--ink);
+  border-color:#8a5a32;
+  box-shadow:0 3px 0 #5c3a1e;
+  font-size:13px;
+}
+
+/* Contact / Purchase Choice Buttons */
+.choice-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  text-decoration:none;
+  color:#fff;
+  font-weight:700;
+  font-size:15px;
+  padding:11px 12px;
+  border-radius:12px;
+  border:3px solid #263322;
+  box-shadow:0 4px 0 #263322;
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.choice-btn:active{
+  transform:translateY(2px);
+  box-shadow:0 2px 0 #263322;
+}
+.choice-ig{
+  background:linear-gradient(135deg,#f58529,#dd2a7b,#8134af);
+}
+.choice-tc{
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);
+}
+.choice-logo{
+  width:28px;
+  height:28px;
+  flex-shrink:0;
+  border-radius:6px;
+  object-fit:cover;
+  display:block;
+}
+.tc-promo{
+  background:#eff6ff;
+  color:#1e3a8a;
+  border:2px dashed #2563eb;
+  border-radius:12px;
+  padding:8px 10px;
+  font-size:12.5px;
+  line-height:1.4;
+  text-align:center;
+  font-weight:600;
+}
+
+/* Custom Toast Notification */
+.toast{
+  position:fixed;
+  bottom:18px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:#263322;
+  color:#fffdf3;
+  border:3px solid #ffd447;
+  border-radius:12px;
+  padding:9px 14px;
+  font-size:13px;
+  font-weight:600;
+  z-index:50;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .25s ease,transform .25s ease;
+  max-width:90%;
+  text-align:center;
+  box-shadow:0 6px 16px rgba(0,0,0,.35);
+}
+.toast.show{
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+</style>
+</head>
+<body>
+<main>
+  <!-- Top Status Bar with Demo Badge -->
+  <div class="bar-row">
+    <div class="bar">
+      <span id="demoBadge" class="demo-badge" title="Demo version">DEMO</span>
+      <span id="para" title="Click to open Farm Bank"></span>
+      <span id="toplam" title="Total earned"></span>
+      <span id="inek"></span>
+      <span id="gelir"></span>
+    </div>
+    <button id="dilBtn" class="dil-btn" title="Language / Dil">EN</button>
+  </div>
+
+  <!-- Demo Goal Progress Bar -->
+  <div class="demo-progress">
+    <span id="demoGoalLbl">Demo Goal: $0 / $500</span>
+    <div class="demo-track"><div id="demoFill" class="demo-fill"></div></div>
+  </div>
+
+  <!-- Pixel-Art Farm Canvas -->
+  <canvas id="c" width="360" height="440" aria-label="Farm field: scoop milk bottles with the shovel and drop them into the vat"></canvas>
+
+  <!-- Shop & Controls -->
+  <aside>
+    <div id="dukkan"></div>
+    <button id="sifirla">Reset Demo</button>
+    <div class="credit-footer">designer burak_msz • MSZ</div>
+  </aside>
+</main>
+
+<!-- Farm Bank Modal -->
+<div id="bankaModal" class="modal-bg" hidden>
+  <div class="modal">
+    <h2><span id="bankaBaslik">🏦 Farm Bank</span> <button class="kapat" id="bankaKapat">✕</button></h2>
+    <div id="borcDurum" class="borc-kutu"></div>
+    <button class="kapat-borc-btn" id="borcKapat" hidden></button>
+    <button class="kredi-btn" id="kredi1">
+      <strong id="kredi1Baslik">+ Take Loan (50%)</strong>
+      <small id="kredi1Bilgi"></small>
+    </button>
+    <button class="kredi-btn" id="kredi2">
+      <strong id="kredi2Baslik">+ Max Limit Loan (100%)</strong>
+      <small id="kredi2Bilgi"></small>
+    </button>
+    <div class="bilgi" id="bankaBilgi"></div>
+  </div>
+</div>
+
+<!-- Full Version Upgrade / Demo Complete Modal -->
+<div id="fullModal" class="modal-bg" hidden>
+  <div class="modal">
+    <h2><span id="fullTitle">🎉 Demo Complete!</span> <button class="kapat" id="fullKapat">✕</button></h2>
+    <div id="fullDesc" style="font-size:14px;line-height:1.4"></div>
+    <ul id="fullList" class="promo-list"></ul>
+    <button id="buyFullBtn" class="buy-btn">🚀 Buy Full Version — 99₺</button>
+    <button id="resetDemoBtn" class="secondary-btn">Keep Playing (Reset Demo)</button>
+  </div>
+</div>
+
+<!-- Buy / Contact Choices Modal -->
+<div id="buyChoiceModal" class="modal-bg" hidden>
+  <div class="modal">
+    <h2><span id="choiceTitle">🛒 Choose How to Buy</span> <button class="kapat" id="choiceKapat">✕</button></h2>
+    <div id="choiceDesc" style="font-size:14px;line-height:1.4"></div>
+    <a id="igLink" class="choice-btn choice-ig" href="https://www.instagram.com/direct/t/17844498849465066/?hl=tr" target="_blank" rel="noopener noreferrer">
+      <svg class="choice-logo" viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+        <defs>
+          <radialGradient id="igGrad" cx="30%" cy="107%" r="150%">
+            <stop offset="0%" stop-color="#fdf497"/>
+            <stop offset="5%" stop-color="#fdf497"/>
+            <stop offset="45%" stop-color="#fd5949"/>
+            <stop offset="60%" stop-color="#d6249f"/>
+            <stop offset="90%" stop-color="#285AEB"/>
+          </radialGradient>
+        </defs>
+        <rect width="28" height="28" rx="7" fill="url(#igGrad)"/>
+        <rect x="6" y="6" width="16" height="16" rx="4.5" fill="none" stroke="#fff" stroke-width="2"/>
+        <circle cx="14" cy="14" r="3.6" fill="none" stroke="#fff" stroke-width="2"/>
+        <circle cx="18.6" cy="9.4" r="1.2" fill="#fff"/>
+      </svg>
+      <span id="igLabel">Message on Instagram</span>
+    </a>
+    <div id="tcPromo" class="tc-promo">Join our TarhanaChat server to take advantage of promotions and receive freebies.</div>
+    <a id="tcLink" class="choice-btn choice-tc" href="https://tarhanachat.com/kase-e855gua" target="_blank" rel="noopener noreferrer">
+      <img class="choice-logo" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAMAAABF0y+mAAAAclBMVEX////99e/218T77OH428f659rxvJXjawDuqnnsn2XywZzohy3kbwD//vvoiDXmfiH88efojUL54dDldgDup3TngynmfBnrmFbkcwDws4nkcQD0yarleQf++vboiDvqkkj10LX0yq3iYwDrml3xvZfvr4JiyuzDAAAA9klEQVR4AaWSBQ4DIRREP+tuFEr/Um/vf0VsnTTWSTKZ5A0O/CsSGA8j43F8gEmaac/TQntZRXtYNy0B6Npe54GeYC/W1Brys4HismcXHM201WB6stN+vS2T9402wu7au9QOLKrHDE/U9M6SaJe3q9kWM25F0GxisLt9vnQxwgQWdbYXwuy56OCXQvqGn0qqYWrdfLW8Dy0MBPNpIwILBxzBU4FuXkJzH+aUuHBvyZGR9j6lsfr4u33OkfHwcExeLjlCVm9ZzUS03RsLN+PYfv8fIZPOxS6RojicS0r+Th6P5M2lPDD4IqUCqwoFpfj1/uZGBP6VAucTEPzrVvSuAAAAAElFTkSuQmCC" alt="TarhanaChat" width="28" height="28">
+      <span id="tcLabel">Message on TarhanaChat</span>
+    </a>
+    <button id="choiceBackBtn" class="secondary-btn">Back</button>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=id=>document.getElementById(id),x=$('c').getContext('2d');
+
+// Demo limits
+const DEMO_MAX_EARNED = 500;
+const DEMO_MAX_COWS = 5;
+
+// Upgrades locked in the demo (or capped at level 1)
+const LOCKED_UPGRADES = new Set(['o', 'a', 'as']);
+const CAPPED_UPGRADES = { r: 1, t: DEMO_MAX_COWS };
+
+// Language dictionary (English default / Turkish toggle)
+const T_DICT={
+  tr:{
+    demoGoal:(cur,max)=>`Demo Hedefi: $${cur} / $${max}`,
+    bankTitle:'🏦 Çiftlik Bankası',
+    bankInfo:'Limit, <b>mevcut paran</b> ve <b>kredi puanına</b> göre belirlenir.<br>Taksit ödenince <b>+20</b>, erken kapatınca <b>+50</b> puan artar; eksiye düşersen <b>-40</b> düşer.',
+    score:'Kredi Puanı', limit:'Kullanılabilir Limit', debt:'Aktif Borç',
+    minuteCut:'Dakikalık Kesinti (%10)', nextPay:'Sonraki ödeme', noDebt:'Şu an aktif borcun yok.',
+    payOff:'Borcu Anında Kapat', takeLoan:'Kredi Al', repay:'Geri ödeme', perMin:"Dk'da %10",
+    poor:'KÖTÜ', good:'İYİ', ratings:['Kötü','Ortalama','Çok İyi','Mükemmel'],
+    feed:'Yem', water:'Su', empty:'Bitti!', cauldron:'KAZAN', noMoney:'Para yok!',
+    auto:'Oto', credit:'Kredi', paidOff:'Borç Kapatıldı! +50 Puan',
+    done:'Tamam ✓', fullLock:'🔒 TAM SÜRÜM', cow:'inek', lv:'Sv', sn:'sn', s_unit:'/sn',
+    reset:'Demoyu Sıfırla', resetConfirm:'Emin misin? Tekrar bas',
+    fullTitle:'🎉 Demo Tamamlandı!',
+    fullLockedTitle:'🔒 Tam Sürüm Özelliği',
+    fullDesc:'Harika bir çiftçisin! Sınırsız inek, tam otomasyon ve banka özellikleriyle milyon dolarlık bir çiftlik kurmak için tam sürümü aç:',
+    fullFeatures:[
+      '🐄 Sınırsız inek & tüm geliştirmeler',
+      '⚙️ Tam hızlı otomatik süt bandı (Sv 2 & 3)',
+      '✨ Altın Süt (10x kazanç) & Otomatik Yem/Su',
+      '🏦 Limitsiz büyüme ve Çiftlik Bankası avantajları'
+    ],
+    buyBtn:'🚀 Tam Sürümü Satın Al — 99₺',
+    resetDemoBtn:'Oynamaya Devam Et (Demoyu Sıfırla)',
+    buyToast:'Buraya Google Play veya itch.io satın alma linkinizi ekleyebilirsiniz! (99₺)',
+    choiceTitle:'🛒 Satın Alma Yöntemini Seç',
+    choiceDesc:'99₺ tam sürümü almak için aşağıdaki kanallardan biriyle iletişime geçebilirsin:',
+    tcPromo:'Promosyonlardan yararlanmak ve ücretsiz hediyeler almak için TarhanaChat sunucumuza katıl.',
+    igBtn:'Instagram ile Yaz',
+    tcBtn:'TarhanaChat ile Yaz',
+    backBtn:'Geri Dön',
+    upgrades:{
+      t:['İnek al','Daha çok süt'],
+      f:['Süt fiyatı','Her şişe daha pahalı'],
+      h:['Hızlı süt','%10 daha sık'],
+      k:['Büyük kürek','Tek seferde +1 şişe'],
+      y:['Büyük yemlik','Yem daha geç biter'],
+      su:['Büyük suluk','Su daha geç biter'],
+      r:['Bandı çalıştır / hızlandır','Demo: Sv 1 (Tam: Sv 3)'],
+      o:['Altın süt','+%2 şans, 10 kat değer'],
+      a:['Otomatik yemlik','Bitince parayla doldurur'],
+      as:['Otomatik suluk','Bitince parayla doldurur']
+    }
+  },
+  en:{
+    demoGoal:(cur,max)=>`Demo Goal: $${cur} / $${max}`,
+    bankTitle:'🏦 Farm Bank',
+    bankInfo:'Limit depends on your <b>current cash</b> and <b>credit score</b>.<br>On-time payment <b>+20</b>, early payoff <b>+50</b>; going negative <b>-40</b>.',
+    score:'Credit Score', limit:'Available Limit', debt:'Active Debt',
+    minuteCut:'Payment / min (10%)', nextPay:'Next payment', noDebt:'You have no active debt.',
+    payOff:'Pay Off Debt Now', takeLoan:'Take Loan', repay:'Repayment', perMin:'10%/min',
+    poor:'POOR', good:'GOOD', ratings:['Poor','Fair','Good','Excellent'],
+    feed:'Feed', water:'Water', empty:'Empty!', cauldron:'VAT', noMoney:'No cash!',
+    auto:'Auto', credit:'Loan', paidOff:'Debt Paid Off! +50 Score',
+    done:'Max ✓', fullLock:'🔒 FULL', cow:'cows', lv:'Lv', sn:'s', s_unit:'/s',
+    reset:'Reset Demo', resetConfirm:'Are you sure? Tap again',
+    fullTitle:'🎉 Demo Complete!',
+    fullLockedTitle:'🔒 Full Version Feature',
+    fullDesc:"You're a natural farmer! Unlock the full version of Farming Cow to build a millionaire farm with zero limits:",
+    fullFeatures:[
+      '🐄 Unlimited cows & all farm upgrades',
+      '⚙️ Full-speed conveyor belt automation (Lv 2 & 3)',
+      '✨ Golden Milk (10x value), Auto Feeder & Auto Trough',
+      '🏦 Full Farm Bank credit system & no demo limits'
+    ],
+    buyBtn:'🚀 Buy Full Version — 99₺',
+    resetDemoBtn:'Keep Playing (Reset Demo)',
+    buyToast:'Ready for your Google Play or itch.io store link! (99₺)',
+    choiceTitle:'🛒 Choose How to Buy',
+    choiceDesc:'Reach out via either option below to get the 99₺ full version:',
+    tcPromo:'Join our TarhanaChat server to take advantage of promotions and receive freebies.',
+    igBtn:'Message on Instagram',
+    tcBtn:'Message on TarhanaChat',
+    backBtn:'Back',
+    upgrades:{
+      t:['Buy Cow','More milk (Demo max 5)'],
+      f:['Milk Price','Higher bottle value'],
+      h:['Faster Milk','10% faster'],
+      k:['Big Shovel','+1 bottle per scoop'],
+      y:['Big Feeder','Feed lasts longer'],
+      su:['Big Trough','Water lasts longer'],
+      r:['Belt / Speed Up','Demo: Lv 1 (Full: Lv 3)'],
+      o:['Golden Milk','+2% chance, 10x value'],
+      a:['Auto Feeder','Refills with cash'],
+      as:['Auto Trough','Refills with cash']
+    }
+  }
+};
+const tr=()=>T_DICT[S.dil]||T_DICT.en;
+
+// Upgrade definitions: [id, label, desc, baseCost, multiplier, maxLevel]
+const U=[
+  ['t','Buy Cow','More milk',6,1.15,1e4],
+  ['f','Milk Price','Higher bottle value',15,1.6,1e3],
+  ['h','Faster Milk','10% faster',40,1.8,25],
+  ['k','Big Shovel','+1 bottle per scoop',30,2,9],
+  ['y','Big Feeder','Feed lasts longer',25,1.7,20],
+  ['su','Big Trough','Water lasts longer',25,1.7,20],
+  ['r','Belt / Speed Up','1x start, 2x faster',50,2.5,3],
+  ['o','Golden Milk','+2% chance, 10x value',120,1.9,15],
+  ['a','Auto Feeder','Refills with cash',500,1,1],
+  ['as','Auto Trough','Refills with cash',500,1,1]
+];
+
+// Default state (English default for demo)
+const VARSAYILAN={para:20,toplamPara:0,t:2,f:0,h:0,y:0,su:0,r:0,o:0,a:0,as:0,k:0,borc:0,taksit:0,krediSure:0,puan:500,dil:'en'};
+let S={...VARSAYILAN};
+try{Object.assign(S,JSON.parse(localStorage.getItem('moo_demo')||'{}'))}catch(e){}
+
+S.toplamPara=S.toplamPara||0; S.su=S.su||0; S.as=S.as||0; S.borc=S.borc||0; S.taksit=S.taksit||0; S.krediSure=S.krediSure||0;
+S.puan=S.puan==null?500:Math.max(0,Math.min(1000,S.puan));
+S.dil=S.dil==='tr'?'tr':'en';
+S.r=Math.min(S.r,1);
+S.t=Math.min(Math.max(2,S.t),DEMO_MAX_COWS);
+
+let demoCompleteShown=false;
+let toastTimer=null;
+
+function showToast(msg){
+  const el=$('toast');
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),3200);
+}
+
+function openFullModal(isLockedClick=false){
+  const L=tr();
+  $('fullTitle').textContent=isLockedClick?L.fullLockedTitle:L.fullTitle;
+  $('fullDesc').textContent=L.fullDesc;
+  $('fullList').innerHTML=L.fullFeatures.map(f=>`<li>${f}</li>`).join('');
+  $('buyFullBtn').textContent=L.buyBtn;
+  $('resetDemoBtn').textContent=L.resetDemoBtn;
+  $('fullModal').hidden=false;
+}
+
+function openBuyChoiceModal(){
+  const L=tr();
+  $('choiceTitle').textContent=L.choiceTitle;
+  $('choiceDesc').textContent=L.choiceDesc;
+  $('tcPromo').textContent=L.tcPromo;
+  $('igLabel').textContent=L.igBtn;
+  $('tcLabel').textContent=L.tcBtn;
+  $('choiceBackBtn').textContent=L.backBtn;
+  $('fullModal').hidden=true;
+  $('buyChoiceModal').hidden=false;
+}
+
+$('fullKapat').onclick=()=>{$('fullModal').hidden=true};
+$('demoBadge').onclick=()=>openFullModal(false);
+$('buyFullBtn').onclick=()=>openBuyChoiceModal();
+$('choiceKapat').onclick=()=>{$('buyChoiceModal').hidden=true};
+$('choiceBackBtn').onclick=()=>{$('buyChoiceModal').hidden=true;$('fullModal').hidden=false};
+$('resetDemoBtn').onclick=()=>{
+  resetGameState();
+  $('fullModal').hidden=true;
+};
+
+const puanDurum=()=>{const L=tr().ratings;return S.puan<350?[L[0],1]:S.puan<700?[L[1],1.5]:S.puan<850?[L[2],2]:[L[3],2.5]};
+const krediLimit=()=>{const[,c]=puanDurum();return Math.max(0,Math.floor(Math.max(0,S.para)*c))};
+
+const fiyat=u=>Math.ceil(u[3]*u[4]**(u[0]=='t'?S.t-2:S[u[0]]));
+const kisa=n=>n<1e4?Math.floor(n)+'':new Intl.NumberFormat('en',{notation:'compact',maximumFractionDigits:1}).format(n);
+const deger=()=>Math.round((1+S.f)*1.12**S.f);
+const sure=()=>12*.9**S.h;
+const maxYem=()=>60+15*S.y;
+const maxSu=()=>60+15*S.su;
+const yemFiyat=()=>10+S.y*5;
+const suFiyat=()=>10+S.su*5;
+const yemEksikFiyat=()=>Math.max(0,Math.ceil(yemFiyat()*(1-yem/maxYem())));
+const suEksikFiyat=()=>Math.max(0,Math.ceil(suFiyat()*(1-su/maxSu())));
+
+let yem=maxYem(), su=maxSu(), E=[], T=[], Y=[], birikim=0, H=null, kayma=0, son=0;
+
+const IK={t:'🐄',f:'🏷️',h:'⚡',r:'⚙️',o:'✨',a:'🌾',as:'💧',k:'🥄',y:'🪣',su:'🚰'};
+
+function isUpgradeLocked(u){
+  if(LOCKED_UPGRADES.has(u[0]))return true;
+  if(CAPPED_UPGRADES[u[0]]!==undefined && S[u[0]]>=CAPPED_UPGRADES[u[0]])return true;
+  return false;
+}
+
+// Create shop buttons
+const btn=U.map(u=>{
+  const b=document.createElement('button');
+  b.className='u';
+  b.onclick=()=>{
+    if(isUpgradeLocked(u)){
+      openFullModal(true);
+      return;
+    }
+    const p=fiyat(u);
+    if(S.para<p||S[u[0]]>=u[5])return;
+    S.para-=p;
+    S[u[0]]++;
+    if(u[0]=='y')yem=maxYem();
+    if(u[0]=='su')su=maxSu();
+    if(u[0]=='t'&&S.t>=DEMO_MAX_COWS&&!demoCompleteShown){
+      demoCompleteShown=true;
+      openFullModal(false);
+    }
+    ciz();
+  };
+  $('dukkan').append(b);
+  return b;
+});
+
+function krediGaugeSVG(puan){
+  const aci=-90+(Math.max(0,Math.min(1000,puan))/1000)*180;
+  return `<div class="gauge-wrap">
+    <svg viewBox="0 0 200 112" width="180" aria-label="Credit score gauge">
+      <path d="M 20 100 A 80 80 0 0 1 35.3 53.0 L 67.6 76.5 A 40 40 0 0 0 60 100 Z" fill="#b91c1c"/>
+      <path d="M 35.3 53.0 A 80 80 0 0 1 75.3 23.9 L 87.6 62.0 A 40 40 0 0 0 67.6 76.5 Z" fill="#ea580c"/>
+      <path d="M 75.3 23.9 A 80 80 0 0 1 124.7 23.9 L 112.4 62.0 A 40 40 0 0 0 87.6 62.0 Z" fill="#f59e0b"/>
+      <path d="M 124.7 23.9 A 80 80 0 0 1 164.7 53.0 L 132.4 76.5 A 40 40 0 0 0 112.4 62.0 Z" fill="#22c55e"/>
+      <path d="M 164.7 53.0 A 80 80 0 0 1 180 100 L 140 100 A 40 40 0 0 0 132.4 76.5 Z" fill="#65a30d"/>
+      <g transform="translate(100,100) rotate(${aci})">
+        <polygon points="-5,0 0,-68 5,0" fill="#2b2d30"/>
+        <circle cx="0" cy="0" r="8" fill="#2b2d30"/>
+        <circle cx="0" cy="0" r="3" fill="#fff"/>
+      </g>
+    </svg>
+    <div class="gauge-lbl"><span style="color:#b91c1c">${tr().poor}</span><span>${Math.round(puan)}/1000</span><span style="color:#16a34a">${tr().good}</span></div>
+  </div>`;
+}
+
+function bankaGuncelle(){
+  const L=tr();
+  $('bankaBaslik').textContent=L.bankTitle;
+  $('bankaBilgi').innerHTML=L.bankInfo;
+  const bd=$('borcDurum'),bk=$('borcKapat');
+  const [etiket,carpan]=puanDurum();
+  const limit=krediLimit();
+  const m1=Math.floor(limit*0.5), m2=limit;
+  let html=`${krediGaugeSVG(S.puan)}<b>${L.score}:</b> ${Math.round(S.puan)}/1000 (${etiket} • x${carpan})<br><b>${L.limit}:</b> $${kisa(limit)}`;
+  if(S.borc>0){
+    const kalanSn=Math.max(0,Math.ceil(60-S.krediSure));
+    html+=`<hr style="border:none;border-top:1px solid #d5c294;margin:6px 0"><b>${L.debt}:</b> $${kisa(S.borc)}<br><b>${L.minuteCut}:</b> $${kisa(S.taksit)}<br><small>${L.nextPay}: ${kalanSn} ${L.sn}</small>`;
+    bk.hidden=false;
+    bk.textContent=`${L.payOff} ($${kisa(S.borc)})`;
+    bk.disabled=S.para<S.borc;
+  }else{
+    html+=`<br><small>${L.noDebt}</small>`;
+    bk.hidden=true;
+  }
+  bd.innerHTML=html;
+
+  $('kredi1Baslik').textContent=`+ $${kisa(m1)} ${L.takeLoan} (50%)`;
+  $('kredi1Bilgi').textContent=`${L.repay}: $${kisa(m1*5)} (${L.perMin} = $${kisa(m1*0.5)})`;
+  $('kredi1').disabled=m1<10;
+
+  $('kredi2Baslik').textContent=`+ $${kisa(m2)} ${L.takeLoan} (100%)`;
+  $('kredi2Bilgi').textContent=`${L.repay}: $${kisa(m2*5)} (${L.perMin} = $${kisa(m2*0.5)})`;
+  $('kredi2').disabled=m2<10;
+}
+
+function ciz(){
+  const L=tr();
+  const hizCarpani=(yem>0&&su>0)?1:0.5;
+  $('dilBtn').textContent=S.dil.toUpperCase();
+  if(!onay)$('sifirla').textContent=L.reset;
+  $('para').textContent='💰 $'+kisa(S.para)+(S.borc>0?' 🏦':'');
+  $('toplam').textContent='🏆 $'+kisa(S.toplamPara);
+  $('inek').textContent='🐄 '+S.t;
+  $('gelir').textContent='≈ $'+kisa(S.t/sure()*hizCarpani*deger()*(1+9*.02*S.o))+L.s_unit;
+
+  // Update demo progress bar
+  const pct=Math.min(100,(S.toplamPara/DEMO_MAX_EARNED)*100);
+  $('demoGoalLbl').textContent=L.demoGoal(kisa(Math.min(S.toplamPara,DEMO_MAX_EARNED)),kisa(DEMO_MAX_EARNED));
+  $('demoFill').style.width=pct+'%';
+
+  U.forEach((u,i)=>{
+    const locked=isUpgradeLocked(u);
+    const dolu=S[u[0]]>=u[5];
+    const [ad,aciklama]=L.upgrades[u[0]];
+    btn[i].classList.toggle('locked',locked);
+    const lockTag=locked?`<span class="lock-tag">${L.fullLock}</span>`:'';
+    const priceLabel=locked?L.fullLock:(dolu?L.done:'$'+kisa(fiyat(u)));
+    const h=`${lockTag}<i>${IK[u[0]]}</i><span>${ad}<small>${aciklama}</small></span><b>${priceLabel}</b><em>${u[0]=='t'?S.t+' '+L.cow:L.lv+' '+S[u[0]]}</em>`;
+    if(btn[i].h!=h)btn[i].innerHTML=btn[i].h=h;
+    btn[i].disabled=locked?false:(dolu||S.para<fiyat(u));
+  });
+  if(!$('bankaModal').hidden)bankaGuncelle();
+}
+
+// Language toggle
+$('dilBtn').onclick=()=>{S.dil=S.dil==='tr'?'en':'tr';kaydet();ciz()};
+
+// Farm Bank events
+$('para').onclick=()=>{$('bankaModal').hidden=false;bankaGuncelle()};
+$('bankaKapat').onclick=()=>{$('bankaModal').hidden=true};
+function krediAl(miktar){
+  if(miktar<10)return;
+  const geriOdeme=miktar*5;
+  S.para+=miktar;
+  S.borc+=geriOdeme;
+  S.taksit+=geriOdeme*0.10;
+  Y.push({x:180,y:180,m:'+$'+kisa(miktar)+' '+tr().credit,s:1.6});
+  bankaGuncelle();
+  ciz();
+  kaydet();
+}
+$('kredi1').onclick=()=>krediAl(Math.floor(krediLimit()*0.5));
+$('kredi2').onclick=()=>krediAl(krediLimit());
+$('borcKapat').onclick=()=>{
+  if(S.borc<=0||S.para<S.borc)return;
+  const odenen=S.borc;
+  S.para-=odenen;
+  S.borc=0;
+  S.taksit=0;
+  S.krediSure=0;
+  S.puan=Math.min(1000,S.puan+50);
+  Y.push({x:180,y:180,m:tr().paidOff,s:1.8});
+  bankaGuncelle();
+  ciz();
+  kaydet();
+};
+
+const R=(c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(a|0,b|0,w,h)};
+const rast=(a,b)=>a+Math.random()*(b-a);
+const BY=388;
+
+function sat(e){
+  S.para+=e.v;
+  S.toplamPara+=e.v;
+  Y.push({x:310,y:335-Y.length%4*12,m:'+$'+kisa(e.v),s:1});
+  if(S.toplamPara>=DEMO_MAX_EARNED && !demoCompleteShown){
+    demoCompleteShown=true;
+    openFullModal(false);
+  }
+}
+
+const yer=ev=>{const r=$('c').getBoundingClientRect();return[(ev.clientX-r.left)*360/r.width,(ev.clientY-r.top)*440/r.height]};
+
+function tasi(ev){
+  const[px,py]=yer(ev);
+  H.x=px;H.y=py-(ev.pointerType=='touch'?40:0);
+  for(let i=E.length;i--&&H.l.length<1+S.k;)
+    if(Math.hypot(E[i].x-H.x,E[i].y-H.y)<26)H.l.push(E.splice(i,1)[0]);
+}
+
+function yemDoldur(){
+  const p=yemEksikFiyat();
+  if(p<=0)return;
+  if(S.para>=p){
+    S.para-=p;yem=maxYem();
+    Y.push({x:275,y:40,m:'-$'+p,s:1});
+  }else{
+    Y.push({x:250,y:40,m:tr().noMoney,s:1});
+  }
+}
+
+// Fixed duplicate suDoldur bug from original code
+function suDoldur(){
+  const p=suEksikFiyat();
+  if(p<=0)return;
+  if(S.para>=p){
+    S.para-=p;su=maxSu();
+    Y.push({x:275,y:82,m:'-$'+p,s:1});
+  }else{
+    Y.push({x:250,y:82,m:tr().noMoney,s:1});
+  }
+}
+
+$('c').onpointerdown=ev=>{
+  if(H)return;
+  const[px,py]=yer(ev);
+  if(px>224&&py<44){yemDoldur();return}
+  if(px>224&&py>=44&&py<84){suDoldur();return}
+  H={id:ev.pointerId,l:[]};
+  $('c').setPointerCapture(ev.pointerId);
+  $('c').style.cursor='none';
+  tasi(ev);
+};
+
+$('c').onpointermove=ev=>{if(H&&H.id==ev.pointerId)tasi(ev)};
+
+$('c').onpointerup=$('c').onpointercancel=ev=>{
+  if(!H||H.id!=ev.pointerId)return;
+  const kazanda=ev.type=='pointerup'&&H.x>260&&H.y>320;
+  H.l.forEach((e,i)=>{
+    if(kazanda)sat(e);
+    else{e.x=Math.max(10,Math.min(250,H.x+(i%3-1)*14));e.y=Math.min(H.y,BY);E.push(e)}
+  });
+  H=null;$('c').style.cursor='';ciz();
+};
+
+function kurek(){
+  const n=1+S.k,w=Math.min(64,22+n*6),a=H.x,b=H.y;
+  R('#263322',a-4,b+8,9,44);R('#a9713f',a-2,b+8,5,42);R('#263322',a-10,b+50,21,8);
+  R('#263322',a-w/2-3,b-8,w+6,22);R('#b9c2cc',a-w/2,b-5,w,16);R('#eef3f7',a-w/2,b-5,w,4);
+  H.l.forEach((e,i)=>{
+    const sira=i/5|0,adet=Math.min(5,H.l.length-sira*5);
+    sise({x:a+(i%5-(adet-1)/2)*11,y:b-10-sira*14,g:e.g});
+  });
+  x.fillStyle='#263322';x.fillText(H.l.length+'/'+n,a+w/2+6,b+6);
+}
+
+function K(c,a,b,w,h,r=6,g=x){g.fillStyle=c;g.beginPath();g.roundRect(a,b,w,h,r);g.fill()}
+function daire(c,a,b,r,g=x){g.fillStyle=c;g.beginPath();g.arc(a,b,r,0,7);g.fill()}
+
+const tuval=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+const DESEN=['..........h....h..','.........pkkkkkkp.','..kkkkkkkkkwewwek.','.kwwssswwwkwwwwwk.','kkwsssswwwkppppppk','kkwwsswwsskpkppkpk','k.kwwwwsssskppppk.','..kwwwwwsswkkkkk..','..kssswwwwwwk.....','..kkwwkkppkwkk....','..kwk.kwk.kwk.....','..kkk.kkk.kkk.....'];
+const INEK=[['#fff','#34302f'],['#e0a567','#a86a35'],['#fff5e6','#9c5a36']].map(([w,sk])=>{
+  const c=tuval(36,26),g=c.getContext('2d'),R2={k:'#3a2418',w,s:sk,p:'#f4a6b4',h:'#f3dfa8',e:'#111'};
+  DESEN.forEach((sat,j)=>[...sat].forEach((h,i)=>{if(R2[h]){g.fillStyle=R2[h];g.fillRect(i*2,j*2,2,2)}}));
+  return c;
+});
+
+const ARKA=tuval(360,440);{
+  const g=ARKA.getContext('2d');
+  const gk=g.createLinearGradient(0,0,0,90);gk.addColorStop(0,'#6ec6f5');gk.addColorStop(1,'#d5f1ff');g.fillStyle=gk;g.fillRect(0,0,360,90);
+  for(const[a,b]of[[140,20],[215,34],[330,58]])for(const[dx,dy,r]of[[0,0,11],[13,-6,14],[28,0,10]])daire('#fff',a+dx,b+dy,r,g);
+  daire('#86c65a',80,140,82,g);daire('#74b84f',290,155,100,g);
+  const cm=g.createLinearGradient(0,76,0,440);cm.addColorStop(0,'#9bd35f');cm.addColorStop(1,'#5f9e3d');g.fillStyle=cm;g.fillRect(0,76,360,364);
+  for(let i=0;i<110;i++){const a=i*97%357,b=84+i*59%345;g.fillStyle='#4f8a32';g.fillRect(a,b,2,5);g.fillRect(a+3,b+2,2,3);if(i%9==0){daire(i%2?'#fff':'#ffd93d',a+9,b,3,g);daire('#e8743b',a+9,b,1,g)}}
+  for(let i=92;i<360;i+=30)K('#c98b52',i,58,8,30,3,g);K('#dca066',86,64,280,5,2,g);K('#dca066',86,76,280,5,2,g);
+  K('#c0432f',12,34,68,56,3,g);g.fillStyle='#7a2a1d';g.beginPath();g.moveTo(4,38);g.lineTo(20,14);g.lineTo(46,4);g.lineTo(72,14);g.lineTo(88,38);g.fill();
+  K('#fff1d6',34,56,24,34,2,g);K('#4a2318',37,59,18,31,1,g);K('#fff1d6',38,22,16,14,2,g);
+  K('#8a5a32',0,422,360,18,0,g);
+}
+
+function sise(e){
+  K('#3a4a5a',e.x-8,e.y-7,16,19,6);
+  K(e.g?'#ffd23f':'#fdfdf8',e.x-6,e.y-5,12,15,4);
+  K('#3a4a5a',e.x-5,e.y-13,10,8,2);
+  K('#3b8ee8',e.x-4,e.y-12,8,4,1);
+  K('#9fd0ff',e.x-4,e.y-1,8,5,1);
+}
+
+function dongu(z){
+  const d=Math.min((z-son)/1000,.1);son=z;
+  while(T.length<Math.min(S.t,30))T.push({x:rast(10,310),y:rast(85,300),hx:0,hy:0,k:0,c:T.length%3});
+
+  // Auto feeder & trough (available in full version)
+  if(S.a&&yem<=0&&S.para>=yemFiyat()){
+    const p=yemEksikFiyat();S.para-=p;yem=maxYem();
+    Y.push({x:275,y:40,m:tr().auto+' -$'+p,s:1});
+  }
+  if(S.as&&su<=0&&S.para>=suFiyat()){
+    const p=suEksikFiyat();S.para-=p;su=maxSu();
+    Y.push({x:275,y:82,m:tr().auto+' -$'+p,s:1});
+  }
+
+  // Bank loan installment every 60s
+  if(S.borc>0){
+    S.krediSure+=d;
+    if(S.krediSure>=60){
+      S.krediSure-=60;
+      const kesinti=Math.min(S.borc,S.taksit);
+      S.para-=kesinti;
+      S.borc-=kesinti;
+      if(S.para<0){
+        S.puan=Math.max(0,S.puan-40);
+        Y.push({x:165,y:120,m:tr().credit+' -$'+kisa(kesinti)+' (-40)',s:1.8});
+      }else{
+        S.puan=Math.min(1000,S.puan+20);
+        Y.push({x:165,y:120,m:tr().credit+' -$'+kisa(kesinti)+' (+20)',s:1.8});
+      }
+      if(S.borc<=0.01){S.borc=0;S.taksit=0;S.krediSure=0}
+    }
+  }
+
+  const verim=(yem>0&&su>0)?1:0.5;
+  if(yem>0&&su>0){
+    yem=Math.max(0,yem-d);
+    su=Math.max(0,su-d);
+  }
+  birikim+=d*S.t/sure()*verim;
+
+  while(birikim>=1){
+    birikim--;
+    const altin=Math.random()<.02*S.o,v=deger()*(altin?10:1),t=T[Math.random()*T.length|0];
+    const bx=Math.max(10,Math.min(250,t.x+17));
+    if(E.length<40)E.push({x:bx,y:t.y+18,v,g:altin});
+    else E[Math.random()*E.length|0].v+=v;
+  }
+
+  const hiz=S.r*22;kayma=(kayma+hiz*d)%24;
+  for(let i=E.length;i--;){
+    const e=E[i];
+    if(e.y<BY)e.y=Math.min(BY,e.y+260*d);
+    else{e.x+=hiz*d;if(S.r&&e.x>=278){E.splice(i,1);sat(e)}}
+  }
+
+  // Draw scene
+  x.drawImage(ARKA,0,0);
+  x.font='700 13px "Fredoka",sans-serif';
+
+  // Feed bar
+  K('#4a2318',224,6,130,34,10);K('#6b4a2b',228,10,122,26,7);
+  if(yem>0)K('#f4b731',228,10,Math.max(8,122*yem/maxYem()),26,7);
+  x.fillStyle='#fff';
+  x.fillText(yem>0?`🌾 ${tr().feed} (${Math.ceil(yem)}s)`:`${tr().empty} $${yemFiyat()}`,yem>0?238:246,28);
+
+  // Water bar
+  K('#1b3b5a',224,44,130,34,10);K('#2c5d87',228,48,122,26,7);
+  if(su>0)K('#38bdf8',228,48,Math.max(8,122*su/maxSu()),26,7);
+  x.fillStyle='#fff';
+  x.fillText(su>0?`💧 ${tr().water} (${Math.ceil(su)}s)`:`${tr().empty} $${suFiyat()}`,su>0?238:246,66);
+
+  // Conveyor belt
+  K('#343a44',-10,388,296,36,18);K('#8b939f',-6,392,288,18,9);
+  for(let i=-24;i<280;i+=24){const a=i+kayma;if(a>=0&&a<272)K('#5d6470',a,393,9,16,3)}
+  for(let i=14;i<280;i+=36){daire('#c5ccd6',i,416,6);daire('#343a44',i+Math.cos(kayma/4)*3,416+Math.sin(kayma/4)*3,1.5)}
+
+  // Cows
+  T.sort((a,b)=>a.y-b.y);
+  for(const t of T){
+    t.k-=d;if(t.k<0){t.k=rast(1,3);const dur=Math.random()<.45;t.hx=dur?0:rast(-18,18);t.hy=dur?0:rast(-10,10)}
+    t.x=Math.max(5,Math.min(320,t.x+t.hx*d));t.y=Math.max(84,Math.min(310,t.y+t.hy*d));
+    x.fillStyle='#0003';x.beginPath();x.ellipse(t.x+18,t.y+26,17,4,0,0,7);x.fill();
+    x.save();x.translate(t.x+18,t.y+(t.hx&&z/160%2<1?-1:0));if(t.hx<0)x.scale(-1,1);x.drawImage(INEK[t.c],-18,0);x.restore();
+  }
+
+  // Cauldron / VAT
+  K('#2f343d',280,362,80,68,26);K('#5f6876',285,366,70,58,22);K('#7d8796',292,374,12,36,6);
+  K('#2f343d',276,352,88,16,8);K('#fdfdf8',284,354,72,10,5);
+  for(let i=0;i<3;i++)daire('#fff',298+i*22,355+Math.sin(z/300+i*2)*2,5);
+  x.fillStyle='#fff';x.fillText(tr().cauldron,298,400);
+
+  for(const e of E)sise(e);
+  if(H)kurek();
+
+  // Floating text
+  x.font='700 14px "Fredoka",sans-serif';
+  Y=Y.filter(y=>(y.s-=d)>0);
+  for(const y of Y.slice(-30)){
+    y.y-=30*d;
+    x.fillStyle=y.m.includes('-')?'#a31616':'#143d0c';
+    x.fillText(y.m,y.x-10,y.y);
+  }
+
+  ciz();
+  requestAnimationFrame(dongu);
+}
+
+const kaydet=()=>{try{localStorage.setItem('moo_demo',JSON.stringify(S))}catch(e){}};
+setInterval(kaydet,2000);
+addEventListener('pagehide',kaydet);
+
+function resetGameState(){
+  S={...VARSAYILAN,dil:S.dil};
+  E=[];T=[];Y=[];H=null;birikim=0;yem=maxYem();su=maxSu();
+  demoCompleteShown=false;
+  kaydet();
+  ciz();
+}
+
+let onay;
+$('sifirla').onclick=e=>{
+  if(!onay){e.target.textContent=tr().resetConfirm;onay=setTimeout(()=>{onay=0;e.target.textContent=tr().reset},3000);return}
+  clearTimeout(onay);onay=0;e.target.textContent=tr().reset;
+  resetGameState();
+};
+
+requestAnimationFrame(z=>{son=z;requestAnimationFrame(dongu)});
+</script>
+</body>
+</html>
